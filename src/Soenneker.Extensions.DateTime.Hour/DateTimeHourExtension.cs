@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.Contracts;
-using Soenneker.Enums.UnitOfTime;
 
 namespace Soenneker.Extensions.DateTime.Hour;
 
@@ -20,7 +19,7 @@ public static class DateTimeHourExtension
     [Pure]
     public static System.DateTime ToStartOfHour(this System.DateTime dateTime)
     {
-        return dateTime.ToStartOf(UnitOfTime.Hour);
+        return new System.DateTime(dateTime.Ticks - dateTime.Ticks % System.TimeSpan.TicksPerHour, dateTime.Kind);
     }
 
     /// <summary>
@@ -62,7 +61,7 @@ public static class DateTimeHourExtension
     [Pure]
     public static System.DateTime ToEndOfHour(this System.DateTime dateTime)
     {
-        return dateTime.ToEndOf(UnitOfTime.Hour);
+        return dateTime.ToStartOfHour().AddHours(1).AddTicks(-1);
     }
 
     /// <summary>
@@ -83,8 +82,7 @@ public static class DateTimeHourExtension
     [Pure]
     public static System.DateTime ToEndOfNextHour(this System.DateTime dateTime)
     {
-        System.DateTime result = dateTime.ToEndOfHour().AddHours(1);
-        return result;
+        return dateTime.ToEndOfHour().AddHours(1);
     }
 
     /// <summary>
@@ -106,8 +104,7 @@ public static class DateTimeHourExtension
     [Pure]
     public static System.DateTime ToEndOfPreviousHour(this System.DateTime dateTime)
     {
-        System.DateTime result = dateTime.ToEndOfHour().AddHours(-1);
-        return result;
+        return dateTime.ToEndOfHour().AddHours(-1);
     }
 
     /// <summary>
