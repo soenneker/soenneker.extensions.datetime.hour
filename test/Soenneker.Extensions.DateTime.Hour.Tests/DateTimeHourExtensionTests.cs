@@ -34,5 +34,15 @@ public class DateTimeHourExtensionTests
 
         result.Should().Be(8);
     }
+
+    [Test]
+    public void Hour_conversion_uses_the_requested_instant_on_transition_days()
+    {
+        var midnight = new System.DateTime(2024, 3, 10, 0, 0, 0, DateTimeKind.Utc);
+        var eastern = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+        midnight.ToTzHoursFromUtc(12, eastern).Should().Be(8);
+        var west = TimeZoneInfo.CreateCustomTimeZone("West", TimeSpan.FromMinutes(-210), "West", "West");
+        midnight.ToTzHoursFromUtc(1, west).Should().Be(21);
+    }
 }
 

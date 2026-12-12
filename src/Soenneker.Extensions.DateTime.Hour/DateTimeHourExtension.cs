@@ -165,14 +165,8 @@ public static class DateTimeHourExtension
     [Pure]
     public static int ToTzHoursFromUtc(this System.DateTime utcNow, int utcHour, System.TimeZoneInfo timeZoneInfo)
     {
-        int utcHoursOffset = utcNow.ToTzOffsetHours(timeZoneInfo);
-
-        int tzHour = (utcHour + utcHoursOffset) % 24;
-
-        if (tzHour < 0)
-            tzHour += 24;
-
-        return tzHour;
+        System.DateTime instant = utcNow.ToUtcKind().Date.AddHours(utcHour);
+        return System.TimeZoneInfo.ConvertTimeFromUtc(instant, timeZoneInfo).Hour;
     }
 
     /// <summary>
