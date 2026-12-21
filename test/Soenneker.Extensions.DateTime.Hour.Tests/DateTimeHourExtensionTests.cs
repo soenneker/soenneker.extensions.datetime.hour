@@ -53,4 +53,26 @@ public class DateTimeHourExtensionTests
         date.ToTzHoursFromUtc(24, TimeZoneInfo.Utc).Should().Be(0);
         date.ToTzHoursFromUtc(12, TimeZoneInfo.Utc).Should().Be(12);
     }
+
+    [Test]
+    public void Hour_labels_follow_mutable_culture_settings()
+    {
+        var saved = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            var culture = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.InvariantCulture.Clone();
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+            var value = new System.DateTime(2024, 2, 29, 0, 5, 0, System.DateTimeKind.Utc);
+            value.ToHourFormat().Should().Be("12:05 AM");
+            culture.DateTimeFormat.AMDesignator = "morning";
+            culture.DateTimeFormat.TimeSeparator = ".";
+            value.ToHourFormat().Should().Be("12.05 morning");
+            culture.DateTimeFormat.TimeSeparator = "--";
+            value.ToHourFormat().Should().Be("12--05 morning");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = saved;
+        }
+    }
 }
