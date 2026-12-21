@@ -162,6 +162,9 @@ public static class DateTimeHourExtension
     [Pure]
     public static int ToTzHoursFromUtc(this System.DateTime utcNow, int utcHour, System.TimeZoneInfo timeZoneInfo)
     {
+        if ((uint)utcHour <= 23 && ReferenceEquals(timeZoneInfo, TimeZoneInfo.Utc))
+            return utcHour;
+
         System.DateTime instant = utcNow.ToUtcKind().Date.AddHours(utcHour);
         return System.TimeZoneInfo.ConvertTimeFromUtc(instant, timeZoneInfo).Hour;
     }

@@ -44,5 +44,13 @@ public class DateTimeHourExtensionTests
         var west = TimeZoneInfo.CreateCustomTimeZone("West", TimeSpan.FromMinutes(-210), "West", "West");
         midnight.ToTzHoursFromUtc(1, west).Should().Be(21);
     }
-}
 
+    [Test]
+    public void Utc_hour_conversion_preserves_rollover_for_out_of_day_hours()
+    {
+        var date = new System.DateTime(2024, 2, 29, 0, 0, 0, DateTimeKind.Unspecified);
+        date.ToTzHoursFromUtc(-1, TimeZoneInfo.Utc).Should().Be(23);
+        date.ToTzHoursFromUtc(24, TimeZoneInfo.Utc).Should().Be(0);
+        date.ToTzHoursFromUtc(12, TimeZoneInfo.Utc).Should().Be(12);
+    }
+}
