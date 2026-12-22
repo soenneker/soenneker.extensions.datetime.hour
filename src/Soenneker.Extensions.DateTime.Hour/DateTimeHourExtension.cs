@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.Contracts;
-using System.Globalization;
 
 namespace Soenneker.Extensions.DateTime.Hour;
 
@@ -146,7 +145,7 @@ public static class DateTimeHourExtension
     [Pure]
     public static string ToHourFormat(this System.DateTime dateTime)
     {
-        return FormatHour(dateTime);
+        return dateTime.ToString("h:mm tt");
     }
 
     /// <summary>
@@ -183,40 +182,5 @@ public static class DateTimeHourExtension
         System.DateTime utcHourInstant = utcNow.ToUtcKind().Date.AddHours(utcHour);
         System.DateTime local = System.TimeZoneInfo.ConvertTimeFromUtc(utcHourInstant, timeZoneInfo);
         return local.ToHourFormat();
-    }
-
-    [ThreadStatic]
-    private static (string? Separator, string? Designator, int Minute, string? Text) _lastHour;
-
-    private static string FormatHour(System.DateTime value)
-    {
-        DateTimeFormatInfo format = DateTimeFormatInfo.CurrentInfo;
-        int minute = (int)(value.Ticks / TimeSpan.TicksPerMinute % 1440);
-        int hour = minute / 60;
-        string separator = format.TimeSeparator;
-        string designator = hour < 12 ? format.AMDesignator : format.PMDesignator;
-        if (_lastHour.Minute == minute && ReferenceEquals(_lastHour.Separator, separator) && ReferenceEquals(_lastHour.Designator, designator))
-            return _lastHour.Text!;
-
-        if (separator.Length != 1 || designator.Length > 16)
-            return value.ToString("h:mm tt", format);
-
-        Span<char> buffer = stackalloc char[6];
-        int displayHour = hour % 12;
-        if (displayHour == 0)
-            displayHour = 12;
-
-        int pos = 0;
-        if (displayHour >= 10)
-            buffer[pos++] = '1';
-        buffer[pos++] = (char)('0' + displayHour % 10);
-        buffer[pos++] = separator[0];
-        buffer[pos++] = (char)('0' + minute % 60 / 10);
-        buffer[pos++] = (char)('0' + minute % 10);
-        buffer[pos++] = ' ';
-
-        string result = string.Concat(buffer[..pos], designator);
-        _lastHour = (separator, designator, minute, result);
-        return result;
     }
 }
